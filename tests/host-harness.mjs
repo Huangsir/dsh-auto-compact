@@ -6,7 +6,7 @@ import { stringify } from 'yaml'
 import { apply } from '../lib/index.js'
 
 // Host services are the external boundary; profile and threshold files stay real.
-export function harness(t, { models = [], config = {}, selection, profile = true, profileEnv = true } = {}) {
+export function harness(t, { models = [], config = {}, selection, profile = true, profileEnv = true, launcher = false } = {}) {
   const home = mkdtempSync(join(tmpdir(), 'ac-behavior-'))
   const env = ['DSH_HOME', 'DSH_PROFILE_DIR', 'DSH_PROFILE']
   const previous = env.map(key => [key, process.env[key]])
@@ -68,6 +68,8 @@ export function harness(t, { models = [], config = {}, selection, profile = true
     timer: { interval: () => () => {} },
     settings: { configure: value => { presentations.push(value); return () => {} } },
   }
+  // A profile launched by dsh provides this service; `ctx.get` reads it without inject.
+  if (launcher) services.profileContext = { name: 'test-profile', dir: profileDir }
   // The plugin's declared inject list: a loaded cordis fiber exposes exactly these
   // services as context properties.
   const DECLARED = ['webServer', 'agents', 'agentPresets', 'tokenMeter', 'sessionProjections', 'sessions', 'agentDefaultModel', 'settings', 'timer']

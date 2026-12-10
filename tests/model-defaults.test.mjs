@@ -128,6 +128,24 @@ test('without profile env the sole declaring profile locates capacity; ambiguity
   assert.equal((await h.call('thresholds.resolve', { sessionId: 's1' })).json.value.ratio, 0.8)
 })
 
+// Catches preferring the env vars or the declaring-manifest scan over the
+// launcher-reported profile: a second installed profile made that scan ambiguous,
+// so every session silently fell back to the other tier.
+test('launcher-reported profile locates capacity when several profiles declare this plugin', async t => {
+  const h = harness(t, { models: [{ id: 'small', contextWindow: 200_000 }], launcher: true })
+  const previous = ['DSH_PROFILE_DIR', 'DSH_PROFILE'].map(key => [key, process.env[key]])
+  delete process.env.DSH_PROFILE_DIR
+  delete process.env.DSH_PROFILE
+  t.after(() => { for (const [key, value] of previous) { if (value === undefined) delete process.env[key]; else process.env[key] = value } })
+  const declare = name => {
+    mkdirSync(join(h.home, 'profiles', name), { recursive: true })
+    writeFileSync(join(h.home, 'profiles', name, 'package.json'), JSON.stringify({ dependencies: { 'dsh-auto-compact': 'github:Huangsir/dsh-auto-compact#v2.0.5' } }))
+  }
+  declare('alpha')
+  declare('beta')
+  assert.equal((await h.call('thresholds.resolve', { sessionId: 's1' })).json.value.ratio, 0.8)
+})
+
 // Catches using a stale contextPressure window, splitting model ids, or inclusive tier boundaries.
 test('effective defaults use explicit profile capacity and exact provider/full model selection', async t => {
   const h = harness(t, { models: [
