@@ -24,7 +24,7 @@
 
 ## 安装
 
-需要 DSH ≥ 0.2.0-rc.2 且 < 0.3，Node.js ≥ 20。
+需要 DSH ≥ 0.2.0-rc.2 且 < 0.4，Node.js ≥ 20。
 
 ```bash
 dsh plugin --profile web add "github:Huangsir/dsh-auto-compact"

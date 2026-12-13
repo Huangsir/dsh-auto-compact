@@ -24,7 +24,7 @@ Three fields set the defaults: 「模型最大 Context 小于 300K」 (below 300
 
 ## Install
 
-Requires DSH ≥ 0.2.0-rc.2 (and < 0.3) and Node.js ≥ 20.
+Requires DSH ≥ 0.2.0-rc.2 (and < 0.4) and Node.js ≥ 20.
 
 ```bash
 dsh plugin --profile web add "github:Huangsir/dsh-auto-compact"
